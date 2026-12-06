@@ -1,9 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import './SudokuBoard.css';
 import { generateSolvedBoard } from '../sudokuGenerator';
 import { createPuzzle } from '../sudokuPuzzle';
 import { checkSolution, hasConflict } from '../sudokuValidator';
-import { countSolutions } from '../sudokuSolver';
 
 function createGame(size, difficulty) {
     const solution = generateSolvedBoard(size);
@@ -31,6 +30,15 @@ function SudokuBoard() {
     const formattedTime = `${String(minutes).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`;
     const [isGameComplete, setIsGameComplete] = useState(false);
     const [isPaused, setIsPaused] = useState(false);
+    const [pendingAction, setPendingAction] = useState(null);
+    const dialogRef = useRef(null);
+
+    const hasProgress = board.some((row, rowIndex) =>
+        row.some((cell, colIndex) =>
+            game.puzzle[rowIndex][colIndex] === null &&
+            cell !== null
+        )
+    );
 
     function startNewGame(size, selectedDifficulty) {
         setFeedback(''); // Clear feedback when starting a new game
@@ -45,6 +53,47 @@ function SudokuBoard() {
         setIsGameComplete(false);
         setIsPaused(false);
     }
+
+    function resetBoard() {
+        const newBoard = game.puzzle.map(row => [...row]);
+
+        setFeedback('');
+        setFeedbackType(null);
+        setBoard(newBoard);
+        setSelectedCell(null);
+    }
+
+    function executeAction(action) {
+        if (action.type === 'reset') {
+            resetBoard();
+        } else if (action.type === 'newGame') {
+            startNewGame(action.size, action.difficulty);
+        }
+    }
+
+    function requestAction(action) {
+        if (hasProgress && !isGameComplete) {
+            setPendingAction(action);
+            dialogRef.current?.showModal();
+        } else {
+            executeAction(action);
+        }
+    }
+
+    function confirmAction() {
+        if (pendingAction) {
+            executeAction(pendingAction);
+        }
+
+        dialogRef.current?.close();
+        setPendingAction(null);
+    }
+
+    function cancelAction() {
+        dialogRef.current?.close();
+        setPendingAction(null);
+    }
+
     useEffect(() => {
         if (isGameComplete || isPaused) return;
 
@@ -58,30 +107,42 @@ function SudokuBoard() {
     return (
         <>
             <div className="grid-size-selector">
-                <button className={gridSize === 6 ? 'active' : ''} onClick={() => startNewGame(6, difficulty)}>
+                <button
+                    className={gridSize === 6 ? 'active' : ''}
+                    onClick={() => requestAction({
+                        type: 'newGame',
+                        size: 6,
+                        difficulty
+                    })}
+                >
                     6x6
                 </button>
-                <button className={gridSize === 9 ? 'active' : ''} onClick={() => startNewGame(9, difficulty)}>
+
+                <button
+                    className={gridSize === 9 ? 'active' : ''}
+                    onClick={() => requestAction({
+                        type: 'newGame',
+                        size: 9,
+                        difficulty
+                    })}
+                >
                     9x9
                 </button>
             </div>
             <div className="difficulty-selector">
-                <button className={difficulty === 'easy' ? 'active' : ''} onClick={() => {
-                    startNewGame(gridSize, 'easy');
-
-                }}>
-                    Easy
-                </button>
-                <button className={difficulty === 'medium' ? 'active' : ''} onClick={() => {
-                    startNewGame(gridSize, 'medium');
-                }}>
-                    Medium
-                </button>
-                <button className={difficulty === 'hard' ? 'active' : ''} onClick={() => {
-                    startNewGame(gridSize, 'hard');
-                }}>
-                    Hard
-                </button>
+                {['easy', 'medium', 'hard'].map(level => (
+                    <button
+                        key={level}
+                        className={difficulty === level ? 'active' : ''}
+                        onClick={() => requestAction({
+                            type: 'newGame',
+                            size: gridSize,
+                            difficulty: level
+                        })}
+                    >
+                        {level.charAt(0).toUpperCase() + level.slice(1)}
+                    </button>
+                ))}
             </div>
             <p>Time: {formattedTime}</p><button
                 className='pause-button'
@@ -166,18 +227,52 @@ function SudokuBoard() {
 
             </div>
             <div className={`game-actions ${isPaused ? 'paused' : ''}`}>
-                <button className="reset-board" onClick={() => {
-                    const newBoard = game.puzzle.map(row => [...row]);
-                    setFeedback(''); // Clear feedback when resetting the board
-                    setFeedbackType(null); // Clear feedback type when resetting the board
-                    setBoard(newBoard);
-                    setSelectedCell(null); // Deselect the cell after resetting 
-                }}
-                disabled={isGameComplete}>
+                <button
+                    className="reset-board"
+                    onClick={() => requestAction({ type: 'reset' })}
+                    disabled={isGameComplete}
+                >
                     Reset
                 </button>
             </div>
             <p className={`feedback ${feedbackType}`}>{feedback}</p>
+            <dialog
+                ref={dialogRef}
+                className="game-confirm-dialog"
+                aria-labelledby="confirm-title"
+                aria-describedby="confirm-description"
+                onCancel={cancelAction}
+            >
+                <h2 id="confirm-title">
+                    {pendingAction?.type === 'reset'
+                        ? 'Reset game?'
+                        : 'Start a new game?'}
+                </h2>
+
+                <p id="confirm-description">
+                    Your current progress will be lost.
+                    Are you sure you want to continue?
+                </p>
+
+                <div className="confirm-dialog-actions">
+                    <button
+                        className="cancel-action"
+                        onClick={cancelAction}
+                        autoFocus
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        className="confirm-action"
+                        onClick={confirmAction}
+                    >
+                        {pendingAction?.type === 'reset'
+                            ? 'Reset game'
+                            : 'New game'}
+                    </button>
+                </div>
+            </dialog>
         </>
     );
 }

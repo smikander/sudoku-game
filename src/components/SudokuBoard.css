@@ -183,6 +183,63 @@ button:hover:not(:disabled) {
     background-color: #d9c7ee;
 }
 
+.game-confirm-dialog {
+    width: min(400px, calc(100% - 2rem));
+    box-sizing: border-box;
+    padding: 1.5rem;
+    border: 1px solid #75658c;
+    border-radius: 12px;
+    background: #30263f;
+    color: #fff;
+    box-shadow: 0 8px 32px rgb(0 0 0 / 30%);
+}
+
+.game-confirm-dialog::backdrop {
+    background: rgb(0 0 0 / 60%);
+    backdrop-filter: blur(3px);
+}
+
+.game-confirm-dialog h2 {
+    margin: 0 0 1rem;
+    font-size: 1.3rem;
+}
+
+.game-confirm-dialog p {
+    line-height: 1.6;
+}
+
+.confirm-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.confirm-dialog-actions button {
+    padding: 0.65rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font: inherit;
+}
+
+.cancel-action {
+    background: transparent;
+    border: 1px solid #a99ab9;
+    color: #fff;
+}
+
+.confirm-action {
+    background: #a64552;
+    border: 1px solid transparent;
+    color: #fff;
+}
+
+.confirm-dialog-actions button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+
 /* Media queries for responsiveness */
 @media (max-width: 600px) {
     .number-pad {
