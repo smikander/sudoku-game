@@ -1,5 +1,4 @@
 import { hasConflict } from "./sudokuValidator.js";
-import { generateSolvedBoard } from "./sudokuGenerator.js";
 
 function findEmptyCell(board) {
     for (let row = 0; row < board.length; row++) {
@@ -43,9 +42,3 @@ export function countSolutions(board, limit = 2) {
 
     return solutions;
 }
-const emptyBoard = Array.from(
-    { length: 6 },
-    () => Array(6).fill(null)
-);
-
-//console.log("Ratkaisujen määrä:", countSolutions(emptyBoard));

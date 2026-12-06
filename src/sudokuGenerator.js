@@ -55,33 +55,6 @@ export function generateSolvedBoard(gridSize) {
         const newRow = shuffledColumns.map(col => board[row][col]);
         board[row] = newRow;
     }
-    console.log(shuffledColumns);
     
-
-    const isValidRow = (row) => new Set(row).size === gridSize;
-    const isValidColumn = (board, colIndex) => {
-        const column = board.map(row => row[colIndex]);
-        return new Set(column).size === gridSize;
-    };
-    const isValidBox = (board, startRow, startCol) => {
-        const box = [];
-        for (let i = startRow; i < startRow + boxRows; i++) {
-            for (let j = startCol; j < startCol + boxCols; j++) {
-                box.push(board[i][j]);
-            }
-        }
-        return new Set(box).size === gridSize;
-    };
-    let isBoardValid = board.every(row => isValidRow(row)) &&
-        board.every((_, colIndex) => isValidColumn(board, colIndex));
-
-    for (let startRow = 0; startRow < gridSize; startRow += boxRows) {
-        for (let startCol = 0; startCol < gridSize; startCol += boxCols) {
-            if (!isValidBox(board, startRow, startCol)) {
-                isBoardValid = false;
-            }
-        }
-    }
-    //console.log("Is the generated board valid?", isBoardValid);
     return board;
 }

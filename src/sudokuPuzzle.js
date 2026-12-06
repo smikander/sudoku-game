@@ -1,6 +1,5 @@
 import { countSolutions } from "./sudokuSolver.js";
 import { shuffleArray } from "./shuffleArray.js";
-import { generateSolvedBoard } from "./sudokuGenerator.js";
 
 export function createPuzzle(solution, cellsToRemove) {
   const puzzle = solution.map((row) => [...row]);
